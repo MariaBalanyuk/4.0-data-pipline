@@ -1,0 +1,62 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: data_quality_postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pipeline}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_locally}
+      POSTGRES_DB: ${POSTGRES_DB:-data_quality}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-pipeline} -d ${POSTGRES_DB:-data_quality}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: data_quality_pipeline
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      API_URL: ${API_URL:-https://jsonplaceholder.typicode.com/posts}
+      API_TIMEOUT: ${API_TIMEOUT:-20}
+      API_MAX_RETRIES: ${API_MAX_RETRIES:-3}
+
+      POSTGRES_USER: ${POSTGRES_USER:-pipeline}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_locally}
+      POSTGRES_DB: ${POSTGRES_DB:-data_quality}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      BATCH_SIZE: ${BATCH_SIZE:-500}
+      MAX_INVALID_RECORDS: ${MAX_INVALID_RECORDS:-10}
+
+    volumes:
+      - ./logs:/app/logs
+      - ./data/quarantine:/app/data/quarantine
+
+    restart: "no"
+
+volumes:
+  postgres_data:

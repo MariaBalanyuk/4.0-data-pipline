@@ -1,0 +1,53 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Code quality
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+logs/*.log
+logs/*.json
+logs/*.jsonl
+
+# Local data
+data/*
+!data/.gitkeep
+!data/quarantine/
+data/quarantine/*
+!data/quarantine/.gitkeep
+
+# Great Expectations runtime artifacts
+great_expectations/uncommitted/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Operating system
+.DS_Store
+Thumbs.db
