@@ -1,7 +1,7 @@
 
 # Data Quality Pipeline
 
-A professional Python-based data quality pipeline
+Python-based data quality pipeline
 for automated data ingestion, validation,
 transformation and storage.
 
